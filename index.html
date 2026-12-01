@@ -1,0 +1,315 @@
+[01.12.2026 22:28] mutekyyn.💸: <!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Крутий сайтик</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eeeeee;
+    padding: 20px;
+    color: black;
+}
+
+.block {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid black;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus {
+    border: 2px solid #3498db;
+}
+
+button {
+    padding: 10px;
+    cursor: pointer;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #217dbb;
+}
+
+h1 {
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Практична робота localStorage</h1>
+
+<!-- Завдання 1 -->
+<div class="block">
+<h2>1. Улюблена гра або фільм</h2>
+
+<input id="favorite" type="text" placeholder="Введи назву">
+<button onclick="saveFavorite()">Зберегти</button>
+
+<p id="favoriteText"></p>
+</div>
+
+<!-- Завдання 2 -->
+<div class="block">
+<h2>2. Лічильник енергії</h2>
+
+<p id="energyText">Енергія: 100</p>
+
+<button onclick="spendEnergy()">Витратити 10 енергії</button>
+<button onclick="restoreEnergy()">Відновити</button>
+</div>
+
+<!-- Завдання 3 -->
+<div class="block">
+<h2>3. Магазин скінів</h2>
+
+<p id="playerText"></p>
+
+<button onclick="buySkin()">Купити Золотий скін (30 монет)</button>
+</div>
+
+<!-- Завдання 4 -->
+<div class="block">
+<h2>4. Список невдалих спроб</h2>
+
+<input id="word" type="text" placeholder="Введи слово">
+<button onclick="guessWord()">Вгадати</button>
+
+<p id="wordResult"></p>
+<ul id="mistakes"></ul>
+</div>
+
+<!-- Завдання 5 -->
+<div class="block">
+<h2>5. Вгадай число від 1 до 20</h2>
+
+<input type="number" id="number" placeholder="Твоє число" min="1" max="20">
+<button onclick="guessNumber()">Перевірити</button>
+
+<p id="gameResult"></p>
+<p id="attemptsText">Спроб: 0</p>
+<p id="recordText"></p>
+</div>
+
+<script>
+
+// Зввдання 1
+
+function saveFavorite() {
+    let favorite = document.getElementById("favorite").value;
+
+    if (favorite.trim() === "") {
+        alert("Введи назву!");
+        return;
+    }
+
+    localStorage.setItem("favorite", favorite);
+    showFavorite();
+}
+
+function showFavorite() {
+    let favorite = localStorage.getItem("favorite");
+
+    if (favorite) {
+        document.getElementById("favorite").value = favorite;
+        document.getElementById("favoriteText").innerText =
+            "Твій вибір: " + favorite;
+    }
+}
+
+showFavorite();
+
+
+// завдання 2
+
+let energy = localStorage.getItem("energy");
+
+if (energy === null) {
+    energy = 100;
+} else {
+    energy = Number(energy);
+}
+
+function updateEnergy() {
+    document.getElementById("energyText").innerText =
+        "Енергія: " + energy;
+
+    localStorage.setItem("energy", energy);
+}
+
+function spendEnergy() {
+    if (energy >= 10) {
+        energy -= 10;
+        updateEnergy();
+    } else {
+        alert("Недостатньо енергії!");
+    }
+}
+
+function restoreEnergy() {
+    energy = 100;
+    updateEnergy();
+}
+
+updateEnergy();
+
+
+// Завдання 3
+
+let player = JSON.parse(localStorage.getItem("player"));
+
+if (player === null) {
+    player = {
+        coins: 50,
+        skin: "Звичайний"
+    };
+}
+
+function updatePlayer() {
+    document.getElementById("playerText").innerText =
+        "Монети: " + player.coins +
+        " | Скін: " + player.skin;
+
+    localStorage.setItem("player", JSON.stringify(player));
+}
+
+function buySkin() {
+    if (player.skin === "Золотий") {
+        alert("У тебе вже є цей скін!");
+    } else if (player.coins >= 30) {
+        player.coins -= 30;
+        player.skin = "Золотий";
+        alert("Ти купив золотий скін!");
+        updatePlayer();
+    } else {
+        alert("Недостатньо монет!");
+    }
+}
+
+updatePlayer();
+
+
+// заввдання 4
+
+let mistakes = JSON.parse(localStorage.getItem("mistakes")) || [];
+
+function showMistakes() {
+    let list = document.getElementById("mistakes");
+
+    list.innerHTML = "";
+
+    mistakes.
+[01.12.2026 22:28] mutekyyn.💸: forEach(function(word) {
+        let li = document.createElement("li");
+        li.innerText = word;
+        list.appendChild(li);
+    });
+}
+
+function guessWord() {
+    let word = document.getElementById("word").value.trim();
+
+    if (word.toLowerCase() === "космос") {
+        document.getElementById("wordResult").innerText =
+            "Правильно! Ти вгадав!";
+    } else if (word !== "") {
+        mistakes.push(word);
+
+        localStorage.setItem("mistakes",
+            JSON.stringify(mistakes));
+
+        document.getElementById("wordResult").innerText =
+            "Неправильно! Спробуй ще.";
+
+        showMistakes();
+    }
+
+    document.getElementById("word").value = "";
+}
+
+showMistakes();
+
+
+// завдання 5
+
+let secretNumber = Math.floor(Math.random() * 20) + 1;
+let attempts = 0;
+
+let record = localStorage.getItem("record");
+
+function showRecord() {
+    document.getElementById("recordText").innerText =
+        record === null
+        ? "Рекорд: ще немає"
+        : "Найкращий результат: " + record + " спроб";
+}
+
+function guessNumber() {
+    let input = document.getElementById("number");
+    let number = Number(input.value);
+
+    if (input.value === ""  number < 1  number > 20) {
+        alert("Введи число від 1 до 20!");
+        return;
+    }
+
+    attempts++;
+
+    document.getElementById("attemptsText").innerText =
+        "Спроб: " + attempts;
+
+    if (number === secretNumber) {
+        document.getElementById("gameResult").innerText =
+            "Вітаю! Ти вгадав число!";
+
+        if (record === null || attempts < Number(record)) {
+            record = attempts;
+            localStorage.setItem("record", record);
+
+            document.getElementById("gameResult").innerText =
+                "Новий рекорд: " + record + " спроб!";
+        }
+
+        secretNumber = Math.floor(Math.random() * 20) + 1;
+        attempts = 0;
+
+        document.getElementById("attemptsText").innerText =
+            "Спроб: 0";
+
+    } else if (number < secretNumber) {
+        document.getElementById("gameResult").innerText =
+            "Загадане число більше!";
+    } else {
+        document.getElementById("gameResult").innerText =
+            "Загадане число менше!";
+    }
+
+    input.value = "";
+    showRecord();
+}
+
+showRecord();
+
+</script>
+
+</body>
+</html>
